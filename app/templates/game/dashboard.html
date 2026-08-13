@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Guess the Word{% endblock %}
+{% block description %}Your daily Wordle-style word challenge dashboard.{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+
+  <!-- ===== Header ===== -->
+  <div class="dash-header">
+    <h1 class="dash-title">Hello, {{ session.username }}! 👋</h1>
+    <p class="dash-subtitle">{{ today.strftime('%A, %B %d %Y') }}</p>
+  </div>
+
+  <!-- ===== Progress bar ===== -->
+  <div class="progress-card">
+    <div class="progress-header">
+      <span>Today's Progress</span>
+      <span class="progress-count">{{ words_used }} / {{ max_words }} words played</span>
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" style="width: {{ (words_used / max_words * 100)|int }}%"></div>
+    </div>
+    <p class="progress-hint">
+      {% if words_remaining > 0 %}
+        You have <strong>{{ words_remaining }}</strong> word{{ 's' if words_remaining != 1 else '' }} left today.
+      {% else %}
+        You've completed all your words for today. Come back tomorrow!
+      {% endif %}
+    </p>
+  </div>
+
+  <!-- ===== Resume active round or start new ===== -->
+  <div class="action-area">
+    {% if active_round %}
+      <div class="active-round-banner">
+        <span>🎯 You have an active game in progress!</span>
+        <a href="{{ url_for('game.play', round_id=active_round.id) }}" class="btn btn-primary">Resume Game</a>
+      </div>
+    {% elif words_remaining > 0 %}
+      <form method="POST" action="{{ url_for('game.start_game') }}">
+        <button type="submit" class="btn btn-primary btn-lg" id="start-game-btn">
+          🎮 Start New Word
+        </button>
+      </form>
+    {% else %}
+      <div class="limit-reached">
+        <span class="limit-icon">🌙</span>
+        <p>Daily limit reached. See you tomorrow!</p>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- ===== Today's completed rounds ===== -->
+  {% if todays_rounds %}
+  <div class="rounds-section">
+    <h2 class="section-title">Today's Rounds</h2>
+    <div class="rounds-grid">
+      {% for round in todays_rounds %}
+      <div class="round-card {{ 'round-won' if round.won else ('round-lost' if round.is_complete else 'round-active') }}">
+        <div class="round-status">
+          {% if round.won %}🟢 Won
+          {% elif round.is_complete %}🔴 Lost
+          {% else %}🟡 In Progress{% endif %}
+        </div>
+        <div class="round-meta">
+          <span>{{ round.attempts }} / 5 guesses</span>
+          {% if round.is_complete %}
+            <span>Word: <strong>{{ round.word.word }}</strong></span>
+          {% endif %}
+        </div>
+        {% if not round.is_complete %}
+          <a href="{{ url_for('game.play', round_id=round.id) }}" class="btn btn-sm btn-outline">Continue →</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

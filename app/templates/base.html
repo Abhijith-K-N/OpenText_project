@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Guess the Word{% endblock %}</title>
+  <meta name="description" content="{% block description %}Play Guess the Word — a Wordle-style guessing game!{% endblock %}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ===== Navigation ===== -->
+  <nav class="navbar">
+    <a href="{% if session.get('role') == 'admin' %}{{ url_for('admin.dashboard') }}{% elif session.get('user_id') %}{{ url_for('game.dashboard') }}{% else %}{{ url_for('auth.login') }}{% endif %}" class="nav-brand">
+      🟩 Guess the Word
+    </a>
+    <div class="nav-links">
+      {% if session.get('user_id') %}
+        <span class="nav-user">👤 {{ session.get('username') }}
+          {% if session.get('role') == 'admin' %}<span class="badge-admin">ADMIN</span>{% endif %}
+        </span>
+        {% if session.get('role') == 'admin' %}
+          <a href="{{ url_for('admin.daily_report') }}" class="nav-link">Daily Report</a>
+          <a href="{{ url_for('admin.user_report') }}" class="nav-link">User Report</a>
+        {% endif %}
+        <a href="{{ url_for('auth.logout') }}" class="nav-link nav-logout">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="nav-link">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="nav-link">Register</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- ===== Flash messages ===== -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ===== Main content ===== -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer">
+    <p>Guess the Word &copy; 2026 — A Wordle-style challenge</p>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

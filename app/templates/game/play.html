@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Play — Guess the Word{% endblock %}
+{% block description %}Guess the 5-letter word in up to 5 attempts. Color-coded feedback after each guess.{% endblock %}
+
+{% block content %}
+<div class="play-container">
+
+  <!-- Header -->
+  <div class="play-header">
+    <h1 class="play-title">Guess the Word</h1>
+    <div class="play-meta">
+      <span class="attempts-badge">
+        Attempts: <strong id="attempts-used">{{ game_round.attempts }}</strong> / {{ max_attempts }}
+      </span>
+      {% if not game_round.is_complete %}
+        <span class="round-id-badge">Round #{{ game_round.id }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ===== Wordle Board ===== -->
+  <div class="wordle-board" id="wordle-board" aria-label="Guess board">
+
+    {# Render completed guess rows from previous submissions #}
+    {% for entry in board %}
+    <div class="tile-row tile-row-filled">
+      {% for fb in entry.feedback %}
+      <div class="tile tile-{{ fb.color }}" data-letter="{{ fb.letter }}">
+        {{ fb.letter }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+
+    {# Empty rows for remaining attempts #}
+    {% if not game_round.is_complete %}
+      {% for _ in range(max_attempts - game_round.attempts) %}
+      <div class="tile-row tile-row-empty {% if loop.first %}tile-row-current{% endif %}" id="{{ 'current-row' if loop.first else '' }}">
+        {% for _ in range(word_length) %}
+        <div class="tile tile-empty"></div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    {% endif %}
+
+  </div>
+
+  <!-- ===== Input area ===== -->
+  {% if not game_round.is_complete %}
+  <div class="guess-input-area" id="guess-input-area">
+    <div class="input-row">
+      <input
+        id="guess-input"
+        type="text"
+        maxlength="5"
+        placeholder="Enter 5-letter word"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        class="guess-input"
+        aria-label="Your guess"
+      />
+      <button id="submit-btn" class="btn btn-primary" onclick="submitGuess()">Submit</button>
+    </div>
+    <p class="input-hint">5 uppercase letters · press Enter or click Submit</p>
+    <p id="error-msg" class="error-msg" style="display:none;"></p>
+  </div>
+  {% else %}
+  <div class="round-over-banner">
+    {% if game_round.won %}
+      <p>🎉 You guessed <strong>{{ game_round.word.word }}</strong> in {{ game_round.attempts }} attempt{{ 's' if game_round.attempts != 1 else '' }}!</p>
+    {% else %}
+      <p>😔 The word was <strong>{{ game_round.word.word }}</strong>. Better luck next time!</p>
+    {% endif %}
+    <a href="{{ url_for('game.dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+  </div>
+  {% endif %}
+
+  <!-- ===== Colour legend ===== -->
+  <div class="legend">
+    <div class="legend-item"><div class="tile tile-green legend-tile">A</div><span>Correct position</span></div>
+    <div class="legend-item"><div class="tile tile-orange legend-tile">B</div><span>Wrong position</span></div>
+    <div class="legend-item"><div class="tile tile-grey legend-tile">C</div><span>Not in word</span></div>
+  </div>
+
+</div>
+
+<!-- ===== Win / Loss Modal ===== -->
+<div id="result-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div id="modal-icon" class="modal-icon"></div>
+    <h2 id="modal-title" class="modal-title"></h2>
+    <p id="modal-body" class="modal-body"></p>
+    <button id="modal-ok-btn" class="btn btn-primary" onclick="handleModalOk()">OK</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // ---- Configuration injected from server ----
+  const ROUND_ID       = {{ game_round.id }};
+  const MAX_ATTEMPTS   = {{ max_attempts }};
+  const WORD_LENGTH    = {{ word_length }};
+  const IS_COMPLETE    = {{ 'true' if game_round.is_complete else 'false' }};
+</script>
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+{% endblock %}

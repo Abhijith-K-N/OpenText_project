@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — Guess the Word{% endblock %}
+{% block description %}Admin control panel for the Guess the Word game.{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+
+  <div class="admin-header">
+    <h1 class="admin-title">⚙️ Admin Dashboard</h1>
+    <p class="admin-subtitle">Overview and reporting tools</p>
+  </div>
+
+  <!-- ===== Stats cards ===== -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div class="stat-value">{{ total_players }}</div>
+      <div class="stat-label">Total Players</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🎮</div>
+      <div class="stat-value">{{ total_rounds }}</div>
+      <div class="stat-label">Total Rounds Played</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏆</div>
+      <div class="stat-value">{{ total_wins }}</div>
+      <div class="stat-label">Total Wins</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📅</div>
+      <div class="stat-value">{{ todays_rounds }}</div>
+      <div class="stat-label">Rounds Today ({{ today }})</div>
+    </div>
+  </div>
+
+  <!-- ===== Report links ===== -->
+  <div class="report-cards">
+    <a href="{{ url_for('admin.daily_report') }}" class="report-card" id="daily-report-link">
+      <div class="report-icon">📊</div>
+      <div class="report-title">Daily Report</div>
+      <div class="report-desc">View players and wins for any date</div>
+    </a>
+    <a href="{{ url_for('admin.user_report') }}" class="report-card" id="user-report-link">
+      <div class="report-icon">👤</div>
+      <div class="report-title">User Report</div>
+      <div class="report-desc">View activity history for any player</div>
+    </a>
+  </div>
+
+</div>
+{% endblock %}

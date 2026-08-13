@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Daily Report — Guess the Word Admin{% endblock %}
+{% block description %}Admin daily report: players and correct guesses for a selected date.{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+
+  <div class="admin-header">
+    <a href="{{ url_for('admin.dashboard') }}" class="back-link">← Back to Dashboard</a>
+    <h1 class="admin-title">📊 Daily Report</h1>
+    <p class="admin-subtitle">Select a date to view that day's activity</p>
+  </div>
+
+  <!-- ===== Date picker form ===== -->
+  <div class="report-form-card">
+    <form method="POST" action="{{ url_for('admin.daily_report') }}" class="report-form" id="daily-report-form">
+      <div class="form-group form-inline">
+        <label for="report_date" class="form-label">Select Date:</label>
+        <input
+          id="report_date"
+          type="date"
+          name="report_date"
+          class="form-input form-input-date"
+          value="{{ selected_date.isoformat() if selected_date else '' }}"
+          max="{{ today.isoformat() if today else '' }}"
+          required
+        />
+        <button type="submit" class="btn btn-primary" id="daily-report-submit">View Report</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== Report results ===== -->
+  {% if report_data is not none %}
+  <div class="report-results">
+    <h2 class="section-title">Results for {{ selected_date.strftime('%A, %B %d %Y') }}</h2>
+    <div class="stats-grid stats-grid-sm">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ report_data.distinct_users }}</div>
+        <div class="stat-label">Distinct Players</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎮</div>
+        <div class="stat-value">{{ report_data.total_rounds }}</div>
+        <div class="stat-label">Total Rounds</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">{{ report_data.won_rounds }}</div>
+        <div class="stat-label">Correct Guesses (Wins)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-value">
+          {% if report_data.total_rounds > 0 %}
+            {{ "%.0f"|format(report_data.won_rounds / report_data.total_rounds * 100) }}%
+          {% else %}
+            —
+          {% endif %}
+        </div>
+        <div class="stat-label">Win Rate</div>
+      </div>
+    </div>
+
+    {% if report_data.total_rounds == 0 %}
+    <div class="empty-state">
+      <p>No rounds were played on this date.</p>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
