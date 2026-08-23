@@ -15,14 +15,15 @@ sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
 from app import create_app, db
 from app.models import User, Word
+# pyrefly: ignore [missing-import]
 from werkzeug.security import generate_password_hash
 
 # ---- 20 five-letter English words (uppercase) ----
 SEED_WORDS = [
-    "CRANE", "BRISK", "FLOCK", "GLOBE", "HINGE",
-    "JUMPY", "KNELT", "LEMON", "MERGE", "NOTCH",
-    "OUNCE", "PLUMB", "QUERY", "RIVET", "SCALD",
-    "THYME", "UNZIP", "VAGUE", "WALTZ", "XENON",
+    "APPLE", "BREAD", "CHAIR", "DREAM", "EARTH",
+    "FRUIT", "GRAPE", "HOUSE", "LIGHT", "MOUSE",
+    "NIGHT", "PAPER", "PLANT", "QUIET", "RIVER",
+    "SMILE", "TABLE", "UNDER", "WATER", "WORLD",
 ]
 
 # ---- Admin credentials ----

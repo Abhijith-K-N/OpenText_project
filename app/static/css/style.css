@@ -666,3 +666,83 @@ a:hover { text-decoration: underline; }
   .stats-grid { grid-template-columns: 1fr 1fr; }
   .form-inline { flex-direction: column; align-items: stretch; }
 }
+
+/* =========================================================
+   On-screen Keyboard
+   ========================================================= */
+.keyboard {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-top: 0.5rem;
+}
+
+.keyboard-row {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+
+.key {
+  height: 58px;
+  min-width: 40px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--grey-bright);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), transform var(--transition), opacity var(--transition);
+  user-select: none;
+  letter-spacing: 0.5px;
+}
+
+.key:hover:not(:disabled) {
+  background: #848496;
+  transform: translateY(-2px);
+}
+
+.key:active:not(:disabled) {
+  transform: translateY(0px);
+}
+
+.key:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Wide keys: backspace & enter */
+.key-wide {
+  min-width: 62px;
+  font-size: 0.78rem;
+  padding: 0 8px;
+}
+
+.key-enter {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 10px var(--primary-glow);
+}
+.key-enter:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+/* Letter-state colours — applied by JS after each guess */
+.key-green  { background: var(--green)  !important; color: #fff !important; }
+.key-orange { background: var(--orange) !important; color: #fff !important; }
+.key-grey   { background: var(--grey)   !important; color: var(--text-muted) !important; }
+
+@media (max-width: 480px) {
+  .key        { height: 50px; min-width: 32px; font-size: 0.78rem; }
+  .key-wide   { min-width: 50px; font-size: 0.7rem; }
+}
+
