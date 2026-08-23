@@ -65,6 +65,27 @@
     <p class="input-hint">5 uppercase letters · press Enter or click Submit</p>
     <p id="error-msg" class="error-msg" style="display:none;"></p>
   </div>
+
+  <!-- ===== On-screen Keyboard ===== -->
+  <div class="keyboard" id="keyboard">
+    <div class="keyboard-row">
+      {% for letter in ['Q','W','E','R','T','Y','U','I','O','P'] %}
+      <button class="key" data-letter="{{ letter }}">{{ letter }}</button>
+      {% endfor %}
+    </div>
+    <div class="keyboard-row">
+      {% for letter in ['A','S','D','F','G','H','J','K','L'] %}
+      <button class="key" data-letter="{{ letter }}">{{ letter }}</button>
+      {% endfor %}
+    </div>
+    <div class="keyboard-row">
+      <button class="key key-wide" id="key-backspace">⌫</button>
+      {% for letter in ['Z','X','C','V','B','N','M'] %}
+      <button class="key" data-letter="{{ letter }}">{{ letter }}</button>
+      {% endfor %}
+      <button class="key key-wide key-enter" id="key-enter">↵ Enter</button>
+    </div>
+  </div>
   {% else %}
   <div class="round-over-banner">
     {% if game_round.won %}
@@ -103,6 +124,7 @@
   const MAX_ATTEMPTS   = {{ max_attempts }};
   const WORD_LENGTH    = {{ word_length }};
   const IS_COMPLETE    = {{ 'true' if game_round.is_complete else 'false' }};
+  const BOARD_DATA     = {{ board | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/game.js') }}"></script>
 {% endblock %}
